@@ -22,9 +22,9 @@ class Binary
         std::string         data;
 
     public:
-        Binary(int type, std::string const& init)
+        Binary(int type, std::string init)
             : type(type)
-            , data(std::begin(init), std::end(init))
+            , data(std::move(init))
         {}
         Binary(int type)
             : type(type)
