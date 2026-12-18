@@ -1,3 +1,4 @@
+#include "ThorSerialize/BsonThor.h"   // nvim-auto-include
 #include "gtest/gtest.h"
 
 #include "AuthenticateScramSha.h"
@@ -20,6 +21,24 @@ TEST(AuthenticateScramShaTest, AuthInit)
     EXPECT_EQ("DLDLLDDLDLDLDLDLDL", authInit.payload.getData());
 }
 
+TEST(AuthenticateScramShaTest, AuthInitSerialize)
+{
+    AuthInit        authInit("db", "mechanism", "DLDLLDDLDLDLDLDLDL");
+    std::string     output;
+    output << ThorsAnvil::Serialize::bsonExporter(authInit);
+
+    using namespace std::string_literals;
+    std::string     expected =
+        "\x59\x00\x00\x00"
+            "\x10"  "saslStart\x00"     "\x01\x00\x00\x00"
+            "\x02"  "mechanism\x00"     "\x0A\x00\x00\x00"  "mechanism\x00"
+            "\x05"  "payload\x00"       "\x12\x00\x00\x00" "\x00" "DLDLLDDLDLDLDLDLDL"
+            "\x02"  "$db\x00"           "\x03\x00\x00\x00"  "db\x00"
+            "\x00"s;
+
+    EXPECT_EQ(expected, output);
+}
+
 TEST(AuthenticateScramShaTest, AuthCont)
 {
     AuthCont          authCont(21, "db", "GHHFHHFHFHFFHHF");
@@ -29,6 +48,25 @@ TEST(AuthenticateScramShaTest, AuthCont)
     EXPECT_EQ("db", authCont.$db);
     EXPECT_EQ("GHHFHHFHFHFFHHF", authCont.payload.getData());
 }
+
+TEST(AuthenticateScramShaTest, AuthContSerialize)
+{
+    AuthCont        authCont(21, "db", "GHHFHHFHFHFFHHF");
+    std::string     output;
+    output << ThorsAnvil::Serialize::bsonExporter(authCont);
+
+    using namespace std::string_literals;
+    std::string     expected =
+        "\x54\x00\x00\x00"
+            "\x10"  "saslContinue\x00"  "\x01\x00\x00\x00"
+            "\x05"  "payload\x00"       "\x0F\x00\x00\x00" "\x00" "GHHFHHFHFHFFHHF"
+            "\x10"  "conversationId\x00""\x15\x00\x00\x00"
+            "\x02"  "$db\x00"           "\x03\x00\x00\x00"  "db\x00"
+            "\x00"s;
+
+    EXPECT_EQ(expected, output);
+}
+
 
 TEST(AuthenticateScramShaTest, AuthInitFailBadReply)
 {

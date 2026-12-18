@@ -13,6 +13,7 @@
 #include "MongoCursor.h"
 #include "AuthenticateScramSha.h"
 #include "ThorSerialize/Traits.h"
+#include "ThorSerialize/BsonThor.h"   // nvim-auto-include
 #include "test/Action.h"
 
 using ThorsAnvil::DB::Mongo::ConnectionMongo;
@@ -41,9 +42,15 @@ using ThorsAnvil::DB::Mongo::FindResult;
 using ThorsAnvil::DB::Mongo::FAModifyResult;
 using ThorsAnvil::DB::Mongo::CountResult;
 using ThorsAnvil::DB::Mongo::DistinctResult;
+using ThorsAnvil::DB::Mongo::Action::ListDatabase;
+using ThorsAnvil::DB::Mongo::Action::ListCollection;
 using ThorsAnvil::DB::Mongo::ListCollectionResult;
 using ThorsAnvil::DB::Mongo::ListDatabaseResult;
 using ThorsAnvil::DB::Mongo::AdminResult;
+
+using ThorsAnvil::DB::Mongo::Action::RenameCollection;
+using ThorsAnvil::DB::Mongo::Action::DropCollection;
+using ThorsAnvil::DB::Mongo::Action::CreateCollection;
 
 using ThorsAnvil::DB::Mongo::FindRange;
 using ThorsAnvil::DB::Mongo::LCRange;
@@ -807,6 +814,22 @@ TEST(IntegrationConnectionMongoTest, findQueryEqLoop)
     RemoveResult        r2Result = mongo["test"]["People"].remove(Query<FindAge>{45});
     EXPECT_EQ(3, r2Result.n);
 }
+TEST(IntegrationConnectionMongoTest, ListCollectionSerialize)
+{
+    ListCollection<bool>    listCollection{"dbxx", {}, {}};
+    std::string             output;
+
+    output << ThorsAnvil::Serialize::bsonExporter(listCollection);
+
+    using namespace std::string_literals;
+    std::string expected =
+        "\x28\x00\x00\x00"
+            "\x10" "listCollections\x00"    "\x01\x00\x00\x00"
+            "\x02" "$db\x00"                "\x05\x00\x00\x00" "dbxx\x00"
+            "\x00"s;
+
+    EXPECT_EQ(expected, output);
+}
 TEST(IntegrationConnectionMongoTest, ListCollections)
 {
     SKIP_INTEGRATION_TEST();
@@ -826,6 +849,22 @@ TEST(IntegrationConnectionMongoTest, ListCollections)
     EXPECT_NE(0, count);
 }
 
+TEST(IntegrationConnectionMongoTest, ListDatabasesSerialize)
+{
+    ListDatabase            listDatabase{{}, std::optional<bool>{}};
+    std::string             output;
+
+    output << ThorsAnvil::Serialize::bsonExporter(listDatabase);
+
+    using namespace std::string_literals;
+    std::string expected =
+        "\x27\x00\x00\x00"
+            "\x10" "listDatabases\x00"      "\x01\x00\x00\x00"
+            "\x02" "$db\x00"                "\x06\x00\x00\x00" "admin\x00"
+            "\x00"s;
+
+    EXPECT_EQ(expected, output);
+}
 TEST(IntegrationConnectionMongoTest, ListDatabases)
 {
     SKIP_INTEGRATION_TEST();
@@ -841,6 +880,24 @@ TEST(IntegrationConnectionMongoTest, ListDatabases)
         ++count;
     }
     EXPECT_NE(0, count);
+}
+
+TEST(IntegrationConnectionMongoTest, RenameCollectionSerialize)
+{
+    RenameCollection    rename{{}, "dbn", "outside", "inside"};
+    std::string         output;
+
+    output << ThorsAnvil::Serialize::bsonExporter(rename);
+
+    using namespace std::string_literals;
+    std::string expected =
+        "\x49\x00\x00\x00"
+            "\x02"  "renameCollection\x00"  "\x0C\x00\x00\x00"  "dbn.outside\x00"
+            "\x02"  "to\x00"                "\x0B\x00\x00\x00"  "dbn.inside\x00"
+            "\x02"  "$db\x00"               "\x06\x00\x00\x00"  "admin\x00"
+            "\x00"s;
+
+    EXPECT_EQ(expected, output);
 }
 
 TEST(IntegrationConnectionMongoTest, RenameCollection)
@@ -864,6 +921,23 @@ TEST(IntegrationConnectionMongoTest, RenameCollection)
     // Put Back.
     AdminResult         r2Result = mongo["test"]["Blob1"].rename("Blob");
     EXPECT_EQ(1, r2Result.ok);
+}
+
+TEST(IntegrationConnectionMongoTest, DropCollectionSerialize)
+{
+    DropCollection      drop{{}, "dbd", "dropable"};
+    std::string         output;
+
+    output << ThorsAnvil::Serialize::bsonExporter(drop);
+
+    using namespace std::string_literals;
+    std::string expected =
+        "\x25\x00\x00\x00"
+            "\x02"  "drop\x00"              "\x09\x00\x00\x00"  "dropable\x00"
+            "\x02"  "$db\x00"               "\x04\x00\x00\x00"  "dbd\x00"
+            "\x00"s;
+
+    EXPECT_EQ(expected, output);
 }
 
 TEST(IntegrationConnectionMongoTest, CreateDropCollection)
@@ -890,6 +964,23 @@ TEST(IntegrationConnectionMongoTest, CreateDropCollection)
     LCRange             collections3 = mongo["test"].listCollections();
     auto find3 = std::find_if(std::begin(collections3), std::end(collections3), [](CollectionInfo const& v) {return v.name == "CreateTest";});
     ASSERT_EQ(find3, std::end(collections3));
+}
+
+TEST(IntegrationConnectionMongoTest, CreateCollectionSerialize)
+{
+    CreateCollection    create{{}, "dbc", "creatble"};
+    std::string         output;
+
+    output << ThorsAnvil::Serialize::bsonExporter(create);
+
+    using namespace std::string_literals;
+    std::string expected =
+        "\x27\x00\x00\x00"
+            "\x02"  "create\x00"            "\x09\x00\x00\x00"  "creatble\x00"
+            "\x02"  "$db\x00"               "\x04\x00\x00\x00"  "dbc\x00"
+            "\x00"s;
+
+    EXPECT_EQ(expected, output);
 }
 
 TEST(IntegrationConnectionMongoTest, SerializeFindAddSort)
