@@ -91,7 +91,7 @@ TEST(AuthenticateTest, HandShake)
 
     EXPECT_EQ(1, handshake.hello);
     EXPECT_EQ("db.user", handshake.saslSupportedMechs);
-    EXPECT_EQ("db", handshake.$db);
+    EXPECT_EQ("db", handshake.db);
     // TODO: hostInfo
 
     EXPECT_EQ("application", handshake.client.application.name);
@@ -161,7 +161,7 @@ TEST(AuthenticateTest, HandShakeMultipleCompression)
 
     EXPECT_EQ(1, handshake.hello);
     EXPECT_EQ("db.user", handshake.saslSupportedMechs);
-    EXPECT_EQ("db", handshake.$db);
+    EXPECT_EQ("db", handshake.db);
     // TODO: hostInfo
 
     ASSERT_EQ(2, handshake.compression.size());
