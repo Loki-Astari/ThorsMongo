@@ -139,7 +139,7 @@ AuthInit::AuthInit(std::string const& db, std::string const& mechanism, std::str
     : saslStart(1)
     , mechanism(mechanism)
     , $db(db)
-    , payload(0, std::move(payload))
+    , payload(std::move(payload))
 {}
 
 THORS_MONGO_HEADER_ONLY_INCLUDE
@@ -147,10 +147,9 @@ AuthCont::AuthCont(std::int32_t convId, std::string const& db, std::string&& pay
     : saslContinue(1)
     , conversationId(convId)
     , $db(db)
-    , payload(0, std::move(payload))
+    , payload(std::move(payload))
 {}
 
 THORS_MONGO_HEADER_ONLY_INCLUDE
 AuthReply::AuthReply()
-    : payload(0)
 {}
