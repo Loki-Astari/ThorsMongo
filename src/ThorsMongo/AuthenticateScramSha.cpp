@@ -138,7 +138,7 @@ THORS_MONGO_HEADER_ONLY_INCLUDE
 AuthInit::AuthInit(std::string const& db, std::string const& mechanism, std::string&& payload)
     : saslStart(1)
     , mechanism(mechanism)
-    , $db(db)
+    , db(db)
     , payload(std::move(payload))
 {}
 
@@ -146,7 +146,7 @@ THORS_MONGO_HEADER_ONLY_INCLUDE
 AuthCont::AuthCont(std::int32_t convId, std::string const& db, std::string&& payload)
     : saslContinue(1)
     , conversationId(convId)
-    , $db(db)
+    , db(db)
     , payload(std::move(payload))
 {}
 

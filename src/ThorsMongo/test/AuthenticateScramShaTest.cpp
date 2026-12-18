@@ -17,7 +17,7 @@ TEST(AuthenticateScramShaTest, AuthInit)
 
     EXPECT_EQ(1, authInit.saslStart);
     EXPECT_EQ("mechanism", authInit.mechanism);
-    EXPECT_EQ("db", authInit.$db);
+    EXPECT_EQ("db", authInit.db);
     EXPECT_EQ("DLDLLDDLDLDLDLDLDL", authInit.payload.getData());
 }
 
@@ -45,7 +45,7 @@ TEST(AuthenticateScramShaTest, AuthCont)
 
     EXPECT_EQ(1, authCont.saslContinue);
     EXPECT_EQ(21, authCont.conversationId);
-    EXPECT_EQ("db", authCont.$db);
+    EXPECT_EQ("db", authCont.db);
     EXPECT_EQ("GHHFHHFHFHFFHHF", authCont.payload.getData());
 }
 
