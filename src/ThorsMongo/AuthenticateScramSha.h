@@ -25,7 +25,7 @@ namespace ThorsAnvil::DB::Mongo::Auth::ScramSha256
 
 struct AuthInit: public MongoActionWriteInterfaceTrivialImpl<AuthInit>
 {
-    AuthInit(std::string const& db, std::string const& mechanism, std::string&& payload);
+    AuthInit(std::string db, std::string mechanism, std::string&& payload);
 
     std::int32_t        saslStart;
     std::string         mechanism;
@@ -35,7 +35,7 @@ struct AuthInit: public MongoActionWriteInterfaceTrivialImpl<AuthInit>
 
 struct AuthCont: public MongoActionWriteInterfaceTrivialImpl<AuthCont>
 {
-    AuthCont(std::int32_t convId, std::string const& db, std::string&& payload);
+    AuthCont(std::int32_t convId, std::string db, std::string&& payload);
 
     std::int32_t        saslContinue;
     std::int32_t        conversationId;
