@@ -1,3 +1,4 @@
+#include "ThorSerialize/BsonThor.h"   // nvim-auto-include
 #include "gtest/gtest.h"
 
 #include "Authenticate.h"
@@ -112,6 +113,46 @@ TEST(AuthenticateTest, HandShake)
     EXPECT_EQ("Platform", handshake.client.platform.value());
 
     EXPECT_EQ(0, handshake.compression.size());
+}
+
+TEST(AuthenticateTest, HandShakeSerialize)
+{
+    Auth::HandShake     handshake("user", "db", Client{"application", {"Platform"}}, {});
+
+    std::string output;
+    output << ThorsAnvil::Serialize::bsonExporter(handshake);
+
+    using namespace std::string_literals;
+    std::string expected =
+        "\x3E\x01\x00\x00"
+            "\x10" "hello\x00"                  "\x01\x00\x00\x00"
+            "\x02" "saslSupportedMechs\x00"     "\x08\x00\x00\x00" "db.user\x00"
+            "\x02" "$db\x00"                    "\x03\x00\x00\x00" "db\x00"
+            "\x02" "hostInfo\x00"               "\x14\x00\x00\x00" "BatCave.local:27017\x00"
+            "\x03" "client\x00"
+                "\xC6\x00\x00\x00"
+                    "\x03" "application\x00"
+                        "\x1B\x00\x00\x00"
+                            "\x02" "name\x00"   "\x0C\x00\x00\x00" "application\x00"
+                        "\x00"
+                    "\x03" "driver\x00"
+                        "\x3B\x00\x00\x00"
+                            "\x02" "name\x00"   "\x1A\x00\x00\x00" "ThorsAnvil::Mongo::Driver\x00"
+                            "\x02" "version\x00""\x05\x00\x00\x00" "v2.0\x00"
+                        "\x00"
+                    "\x03" "os\x00"
+                        "\x52\x00\x00\x00"
+                            "\x02" "type\x00"   "\x07\x00\x00\x00" "Darwin\x00"
+                            "\x02" "name\x00"   "\x06\x00\x00\x00" "macOS\x00"
+                            "\x02" "architecture\x00" "\x06\x00\x00\x00" "arm64\x00"
+                            "\x02" "version\x00""\x07\x00\x00\x00" "27.2.0\x00"
+                        "\x00"
+                "\x00"
+            "\x04" "compression\x00"
+                    "\x05\x00\x00\x00"
+                    "\x00"
+        "\x00"s;
+    EXPECT_EQ(expected, output);
 }
 
 TEST(AuthenticateTest, HandShakeMultipleCompression)
